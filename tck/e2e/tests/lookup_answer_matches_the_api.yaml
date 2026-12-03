@@ -204,14 +204,12 @@ execution:
           severity: soft
 
   - id: read_unknown_twin_openapi
-    uses: labs/connector/dataplane/api_request
+    uses: labs/http/api_request
     name: Read an absent twin and validate 404 against OpenAPI
     with:
-      dataplane_url: "${{ execution.registry_auth.dataplane_url }}"
-      edr_token: "${{ execution.registry_auth.edr_token }}"
+      base_url: "${{ infrastructure.sut.dtr.base_url }}/api/v3"
       api: "${{ env.apis.dtr }}"
       operation: GetAssetAdministrationShellDescriptorById
-      base_path: ""
       path_params:
         aasIdentifier: "${{ execution.encode_unknown_id.value }}"
       expect: 404
@@ -219,7 +217,6 @@ execution:
       - uses: labs/validate/api_response
         with:
           expect: 404
-          data_plane: true
 
 teardown:
   - id: delete_shell
