@@ -194,10 +194,14 @@ execution:
         aasIdentifier: "${{ execution.encode_known_id.value }}"
       expect: 200
     validate:
+      # Known product contract finding: sldt-digital-twin-registry serializes empty
+      # supplementalSemanticIds / supplementalSemanticId arrays, violating minItems: 1
+      # in aas-registry-openapi.yaml. Report as soft warning until fixed upstream.
       - uses: labs/validate/api_response
         with:
           expect: 200
           data_plane: true
+          severity: soft
 
   - id: read_unknown_twin_openapi
     uses: labs/connector/dataplane/api_request

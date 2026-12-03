@@ -139,6 +139,18 @@ setup:
         type: string
 
 execution:
+  - id: encode_shell_id
+    uses: util/base64
+    name: Base64url-encode the twin ID
+    with:
+      input: "${{ setup.create_shell.id }}"
+      mode: encode
+      url_safe: true
+      strip_padding: true
+    returns:
+      value:
+        type: string
+
   - id: registry_auth
     uses: connector/discover/digital-twin-registry/auth
     name: Negotiate access to the registry as the partner
@@ -188,10 +200,11 @@ execution:
         with: { input: status_code, operator: equals, value: 204 }
 
   - id: read_after_delete
-    uses: digital-twin-registry/provider/get_shell_descriptor
+    uses: http/http_request
     name: Verify the deleted twin returns 404 to the owner
     with:
-      aas_identifier: "${{ setup.create_shell.id }}"
+      url: "${{ infrastructure.sut.dtr.base_url }}/api/v3/shell-descriptors/${{ execution.encode_shell_id.value }}"
+      method: GET
     validate:
       - uses: validate/assert
         with: { input: status_code, operator: equals, value: 404 }
